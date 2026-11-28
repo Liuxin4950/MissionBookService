@@ -1,0 +1,4 @@
+@baseUrl = http://localhost:8080
+
+### 应用健康检查
+GET {{baseUrl}}/actuator/health

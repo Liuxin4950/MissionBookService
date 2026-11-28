@@ -5,16 +5,43 @@
 | 领域 | 入口 | 状态 |
 | --- | --- | --- |
 | 设计 | [分期实施方案](设计/分期实施方案.md) | 2026-11-28 需求与实施提案，尚未实现 |
-| 当前工程 | [应用入口](../src/main/java/chat/liuxin/missionbook/MissionbookApplication.java) | Spring Boot 自动配置与启动 |
-| 当前工程 | [应用配置](../src/main/resources/application.yaml) | 仅配置应用名称 |
-| 当前工程 | [依赖与构建](../pom.xml) | Spring Boot 4.2.0、Java 25、Web MVC、Lombok、Actuator |
-| 当前工程 | [启动测试](../src/test/java/chat/liuxin/missionbook/MissionbookApplicationTests.java) · [手工请求](../test.http) | 启动测试与健康检查请求；本轮未运行 |
+| 工程 | [工程组织与开发约定](工程/README.md) | 当前模块边界、依赖与包名 |
+| 父工程 | [依赖与构建](../pom.xml) | 聚合子模块，统一 Spring Boot 4.2.0、Java 25、内部依赖版本与编译配置 |
+| 启动模块 | [app](../missionbook-app/pom.xml) · [应用入口](../missionbook-app/src/main/java/chat/liuxin/missionbook/MissionBookApplication.java) | 唯一启动入口、应用配置与可执行 Jar |
+| 公共模块 | [common](../missionbook-common/pom.xml) | 跨模块共享 Java 类型预留模块 |
+| 存储模块 | [storage](../missionbook-storage/pom.xml) | 文件与对象存储骨架，供应商尚未接入 |
+| 用户模块 | [user](../missionbook-user/pom.xml) | 用户、身份、会话与设备骨架 |
+| 官网模块 | [site](../missionbook-site/pom.xml) | 网站配置、介绍与帮助内容骨架 |
+| 消息模块 | [notification](../missionbook-notification/pom.xml) | 公告与用户消息骨架 |
+| 软件发布模块 | [release](../missionbook-release/pom.xml) | 版本发布、更新检查与安装包骨架 |
+| 备份模块 | [backup](../missionbook-backup/pom.xml) | 完整快照的上传、核验、下载与删除骨架 |
+| 同步模块 | [sync](../missionbook-sync/pom.xml) | 增量复制、操作回执与冲突处理骨架 |
 
 ## 当前源码基线
 
 后端仓库是 `E:\working\missionbook`；Flutter 客户端仓库是 `E:\working\mission_book`。两者是独立工程。
 
-当前后端没有账号、数据库访问、官网内容、公告发布、版本管理、对象存储、备份、同步、AI 代理或计费实现。已存在的构建与配置改动保留，本轮仅建立设计文档。
+当前父工程统一构建九个子模块，app 组装六个业务模块，文件存储经业务模块的依赖进入应用。已实现健康检查和对应测试；HTTP 错误状态及公共异常约定尚未确定。账号、数据库访问、官网内容接口、公告发布、版本管理、对象存储供应商、备份、同步、AI 代理与计费仍属于规划能力。
+
+## 当前模块结构
+
+```text
+missionbook/
+├── pom.xml                         父工程，统一构建与版本
+├── missionbook-app/                应用装配与唯一启动入口
+├── missionbook-common/             公共错误约定
+├── missionbook-storage/            存储基础能力骨架
+├── missionbook-user/               用户业务骨架
+├── missionbook-site/               官网业务骨架
+├── missionbook-notification/       公告与消息骨架
+├── missionbook-release/            版本发布骨架
+├── missionbook-backup/             云备份骨架
+└── missionbook-sync/               多端同步骨架
+```
+
+模块之间通过 Maven 依赖组装，业务模块均为普通 Jar；只有 app 生成可执行 Jar。具体包名、依赖方向与 POM 写法集中在[工程说明](工程/README.md)。
+
+## 客户端设计依据
 
 跨端设计依据已核对的客户端代码：
 
@@ -53,7 +80,7 @@ flowchart LR
   AI -.-> GATEWAY[二期：模型网关与供应商]
 ```
 
-按业务模块组织单体应用，官网和客户端共用公告、版本及下载记录。公开接口、用户接口和管理接口分别鉴权；数据库与文件归属必须一致。数据库和对象存储供应商尚未选定。
+按 Maven 业务模块组织同一个后端应用，官网和客户端规划共用公告、版本及下载记录。公开接口、用户接口和管理接口分别鉴权；数据库与文件归属必须一致。数据库和对象存储供应商尚未选定。
 
 ## 跨模块数据流（规划）
 

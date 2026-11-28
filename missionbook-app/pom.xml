@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>chat.liuxin</groupId>
+        <artifactId>missionbook</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+    <artifactId>missionbook-app</artifactId>
+    <packaging>jar</packaging>
+    <name>missionbook-app</name>
+    <description>MissionBook 后端启动与模块装配</description>
+
+    <dependencies>
+        <!-- 启动模块装配业务模块，依赖版本由父工程统一管理。 -->
+        <dependency>
+            <groupId>chat.liuxin</groupId>
+            <artifactId>missionbook-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>chat.liuxin</groupId>
+            <artifactId>missionbook-user</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>chat.liuxin</groupId>
+            <artifactId>missionbook-site</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>chat.liuxin</groupId>
+            <artifactId>missionbook-notification</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>chat.liuxin</groupId>
+            <artifactId>missionbook-release</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>chat.liuxin</groupId>
+            <artifactId>missionbook-backup</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>chat.liuxin</groupId>
+            <artifactId>missionbook-sync</artifactId>
+        </dependency>
+        <!-- 提供 HTTP 服务运行环境。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- 插件版本与 repackage 执行继承自 Spring Boot 父 POM，仅 app 启用。 -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

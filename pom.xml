@@ -11,94 +11,86 @@
     <groupId>chat.liuxin</groupId>
     <artifactId>missionbook</artifactId>
     <version>0.0.1-SNAPSHOT</version>
+    <!-- 父工程只聚合模块、管理公共版本，不生成应用 Jar。 -->
+    <packaging>pom</packaging>
     <name>missionbook</name>
-    <description>missionbook</description>
-    <url/>
-    <licenses>
-        <license/>
-    </licenses>
-    <developers>
-        <developer/>
-    </developers>
-    <scm>
-        <connection/>
-        <developerConnection/>
-        <tag/>
-        <url/>
-    </scm>
+    <description>MissionBook 后端父工程</description>
+
+    <modules>
+        <module>missionbook-common</module>
+        <module>missionbook-storage</module>
+        <module>missionbook-user</module>
+        <module>missionbook-site</module>
+        <module>missionbook-notification</module>
+        <module>missionbook-release</module>
+        <module>missionbook-backup</module>
+        <module>missionbook-sync</module>
+        <module>missionbook-app</module>
+    </modules>
+
     <properties>
+        <!-- 子模块统一继承 Java 版本。 -->
         <java.version>25</java.version>
     </properties>
-    <dependencies>
-        <!-- Web MVC：用于构建 HTTP 接口，支持控制器、请求映射和 JSON 数据交互 -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webmvc</artifactId>
-        </dependency>
 
-        <!-- Lombok：通过注解在编译时生成 getter、setter、构造方法等代码 -->
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <optional>true</optional>
-        </dependency>
-
-        <!-- Web MVC 测试：用于测试控制器和 HTTP 请求处理，仅在测试阶段使用 -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webmvc-test</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <!-- Actuator：提供应用健康检查、运行指标等监控与管理能力 -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-actuator</artifactId>
-        </dependency>
-    </dependencies>
+    <dependencyManagement>
+        <dependencies>
+            <!-- 统一内部模块版本；这些声明不会自动为子模块引入依赖。 -->
+            <dependency>
+                <groupId>chat.liuxin</groupId>
+                <artifactId>missionbook-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>chat.liuxin</groupId>
+                <artifactId>missionbook-storage</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>chat.liuxin</groupId>
+                <artifactId>missionbook-user</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>chat.liuxin</groupId>
+                <artifactId>missionbook-site</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>chat.liuxin</groupId>
+                <artifactId>missionbook-notification</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>chat.liuxin</groupId>
+                <artifactId>missionbook-release</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>chat.liuxin</groupId>
+                <artifactId>missionbook-backup</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>chat.liuxin</groupId>
+                <artifactId>missionbook-sync</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <build>
-        <plugins>
-            <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>default-compile</id>
-                        <phase>compile</phase>
-                        <goals>
-                            <goal>compile</goal>
-                        </goals>
-                        <configuration>
-                            <annotationProcessorPaths>
-                                <path>
-                                    <groupId>org.projectlombok</groupId>
-                                    <artifactId>lombok</artifactId>
-                                </path>
-                            </annotationProcessorPaths>
-                        </configuration>
-                    </execution>
-                    <execution>
-                        <id>default-testCompile</id>
-                        <phase>test-compile</phase>
-                        <goals>
-                            <goal>testCompile</goal>
-                        </goals>
-                        <configuration>
-                            <annotationProcessorPaths>
-                                <path>
-                                    <groupId>org.projectlombok</groupId>
-                                    <artifactId>lombok</artifactId>
-                                </path>
-                            </annotationProcessorPaths>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-        </plugins>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <configuration>
+                        <release>${java.version}</release>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
     </build>
 
 </project>
