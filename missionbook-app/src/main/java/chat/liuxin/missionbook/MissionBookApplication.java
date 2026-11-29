@@ -12,5 +12,4 @@ public class MissionBookApplication {
     public static void main(String[] args) {
         SpringApplication.run(MissionBookApplication.class, args);
     }
-
 }

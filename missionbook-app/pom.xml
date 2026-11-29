@@ -43,6 +43,12 @@
             <groupId>chat.liuxin</groupId>
             <artifactId>missionbook-sync</artifactId>
         </dependency>
+        <!-- 仅编译期需要；日志字段由 Lombok 注解处理器生成。 -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
         <!-- 提供 HTTP 服务运行环境。 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -51,6 +57,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <!-- PostgreSQL JDBC 驱动，版本由 Spring Boot 统一管理。 -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

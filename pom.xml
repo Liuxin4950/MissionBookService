@@ -6,16 +6,16 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
         <version>4.2.0</version>
-        <relativePath/> <!-- lookup parent from repository -->
+        <relativePath/>
     </parent>
     <groupId>chat.liuxin</groupId>
     <artifactId>missionbook</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <!-- 父工程只聚合模块、管理公共版本，不生成应用 Jar。 -->
     <packaging>pom</packaging>
     <name>missionbook</name>
     <description>MissionBook 后端父工程</description>
 
+    <!--  模块声明  -->
     <modules>
         <module>missionbook-common</module>
         <module>missionbook-storage</module>
@@ -29,7 +29,6 @@
     </modules>
 
     <properties>
-        <!-- 子模块统一继承 Java 版本。 -->
         <java.version>25</java.version>
     </properties>
 
@@ -76,6 +75,12 @@
                 <artifactId>missionbook-sync</artifactId>
                 <version>${project.version}</version>
             </dependency>
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>${lombok.version}</version>
+            </dependency>
+
         </dependencies>
     </dependencyManagement>
 
@@ -87,6 +92,13 @@
                     <artifactId>maven-compiler-plugin</artifactId>
                     <configuration>
                         <release>${java.version}</release>
+                        <annotationProcessorPaths>
+                            <path>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                                <version>${lombok.version}</version>
+                            </path>
+                        </annotationProcessorPaths>
                     </configuration>
                 </plugin>
             </plugins>
