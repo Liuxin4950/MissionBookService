@@ -34,3 +34,6 @@ build/
 
 ### 项目 ###
 /missionbook-flutter
+
+### 本地私有技能（含服务器凭据，禁止提交） ###
+/.agents/skills/liuxin-deplay/
