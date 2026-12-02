@@ -108,7 +108,27 @@ missionbook-site/
 
 ## 请求与错误处理
 
-HTTP 错误状态、公共异常类型与统一响应格式尚未约定，当前不设置全局 API 异常处理器。待接口错误约定明确后，再由业务模块与启动模块一起实现。
+公共错误契约位于 `missionbook-common` 的 `common.error` 包：`ApiErrorCode` 绑定稳定错误码、HTTP 状态和安全的默认消息；业务代码通过 `ApiException` 表达可预期错误；`ApiErrorResponse` 是统一响应结构，包含 `code`、`message`、`traceId` 和 `fieldErrors`。common 只依赖标准 Java，不依赖 Spring。
+
+错误响应同时携带请求追踪标识：`RequestTraceIdFilter` 为每次请求生成 UUID，放入 `X-Trace-Id` 响应头、错误响应体和日志 MDC；不信任客户端传入的追踪标识。认证与授权尚未接入，`UNAUTHENTICATED` 和 `FORBIDDEN` 错误码先作为公共契约供后续安全层使用。
+
+`missionbook-app` 的 `ApiExceptionHandler` 按异常类型分流，最具体的处理器优先：
+
+| 异常 | 结果 |
+| --- | --- |
+| `ApiException` | 按错误码返回对应状态码 |
+| `MethodArgumentNotValidException` | 400，附字段错误 |
+| 请求体、参数或参数类型无法读取 | 400 |
+| 请求方法或 Content-Type 不支持 | 405 / 415 |
+| 未匹配到 Controller 或静态资源 | 404 |
+| 其他任何异常 | 500，完整异常只记录在服务端日志 |
+
+新增错误时按来源分两类处理：
+
+- 业务代码主动拒绝（如资源不存在、状态冲突）：在 `ApiErrorCode` 增加枚举值，在业务判断处抛出 `ApiException`。处理器无需改动，状态码和消息由枚举决定。
+- 框架或中间件抛出的异常（如后续的安全过滤器、数据库约束）：新增 `@ExceptionHandler` 方法，将其映射到已有错误码，保持响应结构一致。
+
+业务模块不要自行拼装 HTTP 错误响应，也不要在 Controller 中捕获异常后手工返回错误 JSON。异常处理器使用 Lombok `@Slf4j` 输出服务端日志。认证与授权尚未接入；接入 Spring Security 后，过滤器链中的 401/403 需要单独接到同一响应格式。
 
 ## 构建与验证
 
@@ -117,7 +137,7 @@ HTTP 错误状态、公共异常类型与统一响应格式尚未约定，当前
 当前验证包括：
 
 - `mvn clean verify`：父工程与九个子模块全部构建成功；app 测试通过。
-- [启动测试](../../missionbook-app/src/test/java/chat/liuxin/missionbook/MissionBookApplicationTests.java)：真实应用配置可创建上下文。
+- [启动与错误契约测试](../../missionbook-app/src/test/java/chat/liuxin/missionbook/MissionBookApplicationTests.java)：真实应用配置可创建上下文；覆盖业务错误、参数校验、404、401/403 与未预期异常的 500 脱敏，并校验 `X-Trace-Id` 与统一 JSON。
 - 实际运行打包后的 app：健康检查返回 `UP`，未开放的 Actuator 路径与测试专用接口均不可访问。
 - app 包含其余八个内部 Jar；普通模块无启动入口和 `application.yaml`，测试类未进入生产包。
 

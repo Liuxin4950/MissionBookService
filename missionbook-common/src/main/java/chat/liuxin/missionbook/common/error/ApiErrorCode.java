@@ -1,0 +1,29 @@
+package chat.liuxin.missionbook.common.error;
+
+public enum ApiErrorCode {
+    BAD_REQUEST(400, "请求无效"),
+    VALIDATION_FAILED(400, "请求参数校验失败"),
+    UNAUTHENTICATED(401, "请先登录"),
+    FORBIDDEN(403, "无权执行此操作"),
+    NOT_FOUND(404, "请求的资源不存在"),
+    METHOD_NOT_ALLOWED(405, "不支持该请求方法"),
+    CONFLICT(409, "请求与当前资源状态冲突"),
+    UNSUPPORTED_MEDIA_TYPE(415, "不支持的媒体类型"),
+    INTERNAL_ERROR(500, "服务器内部错误");
+
+    private final int httpStatus;
+    private final String message;
+
+    ApiErrorCode(int httpStatus, String message) {
+        this.httpStatus = httpStatus;
+        this.message = message;
+    }
+
+    public int httpStatus() {
+        return httpStatus;
+    }
+
+    public String message() {
+        return message;
+    }
+}
