@@ -21,6 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 监听ApiException错误类型
  * 将 Controller 或 Service 抛出的异常统一转换为 HTTP 错误响应。
  */
 @Slf4j
@@ -33,20 +34,22 @@ public class ApiExceptionHandler {
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ApiErrorResponse> handleBusinessException(
             ApiException exception, HttpServletRequest request) {
-        ApiErrorCode errorCode = exception.errorCode();
-        return createErrorResponse(errorCode, readRequestTraceId(request), Map.of());
+        ApiErrorCode errorCode = exception.errorCode();//获取出错误码
+        return createErrorResponse(errorCode, readRequestTraceId(request), Map.of());//构造返回json信息
     }
 
     /**
      * 将 Bean Validation 产生的字段错误整理成客户端可以直接定位的结构。
+     * 就是将校验错误拦截错误，存储到数组，返回统一我们项目统一的错误响应json
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiErrorResponse> handleValidationException(
-            MethodArgumentNotValidException exception, HttpServletRequest request) {
+    public ResponseEntity<ApiErrorResponse> handleValidationException(MethodArgumentNotValidException exception, HttpServletRequest request) {
+        // 构造数组存储错误
         Map<String, String> fieldErrors = new LinkedHashMap<>();
+        //从错误中获取string校验结果，获取所有错误字段，遍历错误加入我们定义的数组，构造我们的错误类返回给客户端
         exception.getBindingResult().getFieldErrors().forEach(fieldError ->
-                fieldErrors.putIfAbsent(
-                        fieldError.getField(),
+                fieldErrors.putIfAbsent(//只有错误的字段才会放入数组
+                        fieldError.getField(),// 获取名称
                         fieldError.getDefaultMessage() == null
                                 ? "参数无效"
                                 : fieldError.getDefaultMessage()));
@@ -67,7 +70,9 @@ public class ApiExceptionHandler {
     })
     public ResponseEntity<ApiErrorResponse> handleMalformedRequest(
             Exception exception, HttpServletRequest request) {
-        return createErrorResponse(ApiErrorCode.BAD_REQUEST, readRequestTraceId(request), Map.of());
+        String traceId = readRequestTraceId(request);
+        log.debug("请求无法解析; traceId={}", traceId, exception);
+        return createErrorResponse(ApiErrorCode.BAD_REQUEST, traceId, Map.of());
     }
 
     /**
@@ -76,7 +81,9 @@ public class ApiExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ApiErrorResponse> handleUnsupportedHttpMethod(
             HttpRequestMethodNotSupportedException exception, HttpServletRequest request) {
-        return createErrorResponse(ApiErrorCode.METHOD_NOT_ALLOWED, readRequestTraceId(request), Map.of());
+        String traceId = readRequestTraceId(request);
+        log.debug("请求方法不支持; traceId={}", traceId, exception);
+        return createErrorResponse(ApiErrorCode.METHOD_NOT_ALLOWED, traceId, Map.of());
     }
 
     /**
@@ -85,7 +92,9 @@ public class ApiExceptionHandler {
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<ApiErrorResponse> handleUnsupportedMediaType(
             HttpMediaTypeNotSupportedException exception, HttpServletRequest request) {
-        return createErrorResponse(ApiErrorCode.UNSUPPORTED_MEDIA_TYPE, readRequestTraceId(request), Map.of());
+        String traceId = readRequestTraceId(request);
+        log.debug("不支持的 Content-Type; traceId={}", traceId, exception);
+        return createErrorResponse(ApiErrorCode.UNSUPPORTED_MEDIA_TYPE, traceId, Map.of());
     }
 
     /**
@@ -94,7 +103,9 @@ public class ApiExceptionHandler {
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleMissingResource(
             NoResourceFoundException exception, HttpServletRequest request) {
-        return createErrorResponse(ApiErrorCode.NOT_FOUND, readRequestTraceId(request), Map.of());
+        String traceId = readRequestTraceId(request);
+        log.debug("资源未找到; traceId={}", traceId, exception);
+        return createErrorResponse(ApiErrorCode.NOT_FOUND, traceId, Map.of());
     }
 
     /**
@@ -104,11 +115,12 @@ public class ApiExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleUnexpectedServerFailure(
             Exception exception, HttpServletRequest request) {
         String traceId = readRequestTraceId(request);
-        log.error("Unhandled request error; traceId={}", traceId, exception);
+        log.error("未知请求错误; traceId={}", traceId, exception);
         return createErrorResponse(ApiErrorCode.INTERNAL_ERROR, traceId, Map.of());
     }
 
     /**
+     * 构造统一的异常错误构造方法
      * 所有异常出口都经过这里，保证状态码和 JSON 结构始终一致。
      */
     private static ResponseEntity<ApiErrorResponse> createErrorResponse(
@@ -126,6 +138,7 @@ public class ApiExceptionHandler {
 
     /**
      * Filter 已经生成追踪 ID，这里只读取，不重新生成。
+     * 通过过滤器注册的属性获取追踪ID
      */
     private static String readRequestTraceId(HttpServletRequest request) {
         return (String) request.getAttribute(RequestTraceIdFilter.ATTRIBUTE_NAME);
