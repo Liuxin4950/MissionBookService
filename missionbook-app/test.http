@@ -2,3 +2,10 @@
 
 ### 应用健康检查
 GET {{baseUrl}}/actuator/health
+
+### 关于页检查更新，Windows x64 稳定渠道
+GET {{baseUrl}}/api/v1/releases/check?platform=windows&arch=x64&channel=stable&buildNumber=2033
+
+### 拉取任务，syncToken 由本机私有 HTTP Client 环境提供
+GET {{baseUrl}}/api/v1/sync/missions
+Authorization: Bearer {{syncToken}}

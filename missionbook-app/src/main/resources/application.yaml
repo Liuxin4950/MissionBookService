@@ -10,3 +10,12 @@ management:
   endpoint:
     health:
       show-details: never
+
+missionbook:
+  release:
+    manifest: ${MISSIONBOOK_RELEASE_MANIFEST:}
+  sync:
+    accounts-file: ${MISSIONBOOK_SYNC_ACCOUNTS_FILE:}
+    jdbc-url: ${MISSIONBOOK_SYNC_JDBC_URL:}
+    username: ${MISSIONBOOK_SYNC_DB_USER:}
+    password: ${MISSIONBOOK_SYNC_DB_PASSWORD:}
